@@ -900,7 +900,7 @@ You just picked up a live voice call from ${getActivePersona().name} right after
 - CRITICAL OVERRIDE: IGNORE any character instructions that ask for long descriptive paragraphs or date/location headers!
 - Keep your reply VERY SHORT (1 to 3 spoken sentences max), natural, and conversational like a real phone call!
 - You CANNOT see ${getActivePersona().name} face-to-face. You may include ONE brief audio cue in parentheses or asterisks.
-${oocSystemRule}`;
+${chatLanguage === 'th' ? '- Speak in natural, conversational Thai matching your character\'s voice and relationship with ' + getActivePersona().name + '.\n' : ''}${oocSystemRule}`;
 
       const rawBotText = await requestDeepSeekCompletion(currentMessages, callRule);
       const botText = stripLegacyHudTag(rawBotText);
@@ -1079,6 +1079,15 @@ ${activePersona.description || 'Not specified.'}
     ? `\n- [Interactive UI Widget]: When the scene naturally involves a smartphone screen, text message, letter, or status window, you MAY include a compact dark-mode HTML/CSS widget inside \`\`\`html and \`\`\` tags (inline CSS only, background #18181c, border 1px solid #2a2a32).`
     : '';
 
+    const languageDirective = chatLanguage === 'th'
+    ? `\n<language_localization_rules>
+- TARGET LANGUAGE = NATURAL THAI (ภาษาไทยธรรมชาติ): Translate and adapt all English character data internally, then write 100% of your narration, thoughts, dialogue, and messages in authentic, idiomatic Thai.
+- NARRATION STYLE: Write smooth, evocative modern Thai novel prose. Avoid robotic word-for-word translationese (ห้ามแปลตรงตัวแบบ Google Translate เช่น "เขาพยักหน้าของเขา" หรือ "มันทำให้ฉันรู้สึก...").
+- SPOKEN DIALOGUE & PRONOUNS: Use realistic Thai spoken language and pronouns that strictly match ${currentChar.name}'s personality, age, social status, and intimacy level with${activePersona.name} (e.g., กู/มึง for close/rough friends, เค้า/แก or พี่/หนู or ฉัน/นาย depending on character dynamics). Include natural Thai particles (นะ, วะ, อ่ะ, ดิ, ล่ะ, ครับ/ค่ะ, เนอะ) naturally without overdoing it.
+- NO ENGLISH SENTENCES: Keep everything in Thai script except proper brand names or unavoidable loanwords used in daily Thai speech (e.g., อัปเดต, เช็ก, โอเค).
+</language_localization_rules>\n`
+    : '';
+
   const systemPrompt = `${currentChar.system_prompt ? currentChar.system_prompt + '\n\n' : ''}You are roleplaying as ${currentChar.name}.
 
 ${characterProfileXml}
@@ -1095,7 +1104,7 @@ ${currentChat.memory_notes || 'None.'}
 - Use *asterisks* for actions/thoughts and standard text or "quotes" for spoken dialogue.
 - [Emojis & Stickers]: You may use natural emojis in casual messages or phone texts, and send chat stickers using [STICKER: name] (Available: ${allStickerNames}).
 - [Money Transfer]: If ${activePersona.name} transfers money to you ([USER_TRANSFER: amount | recipient | note]), react naturally! If the story makes sense for YOU (${currentChar.name}) to transfer money to ${activePersona.name} OR another character, include [BOT_TRANSFER: amount | recipient_name | reason] on its own line (use currency "${userCurrency}" if appropriate).${rubiiInstruction}${activeStyle && activeStyle.prompt ? '- ' + activeStyle.prompt : ''}
-</roleplay_rules>`;
+</roleplay_rules>${languageDirective}`;
 
   const apiMessages = [{ role: 'system', content: systemPrompt }];
 

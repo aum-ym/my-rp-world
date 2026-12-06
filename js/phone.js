@@ -97,18 +97,22 @@ async function triggerPhoneChatBotReply() {
   setLoading(true);
   renderMessages(true, true);
 
+  const thaiTextingRule = chatLanguage === 'th'
+    ? `\n- THAI TEXTING STYLE (ภาษาแชทคนไทย): Write all text bubbles in authentic Thai chat slang matching ${currentChar.name}'s personality and age! Use natural Thai texting shortcuts, casual spelling/typos if fitting (e.g., ทำไรอยู่, อะไรวะ, โอเคคั้บ, เดี๋ยวไปหา, 5555, อือๆ, จริงดิ, ป่าว, แป๊บ), and keep *narration* in natural Thai.`
+    : '';
+
   try {
     const phoneRule = `[HYBRID SMARTPHONE TEXTING MODE ACTIVE — OVERRIDE LONG NARRATION FORMAT]
 You are texting ${getActivePersona().name} via smartphone messaging app (NOT face-to-face).
 - IGNORE any character formatting rules that ask for long paragraphs or date/location headers!
 - Break your reply into 2 to 4 very short text bubbles separated strictly by |||.
 - You can naturally use emojis (e.g., 🙄, 💀, 🖤, 🫠, 👍) when it fits your character's texting style.
-- Each part can EITHER be a short casual text message OR a 1-sentence physical action wrapped in *asterisks* (e.g., *He glances down at his phone screen.* ||| wait what ||| are you serious right now? 💀 ||| [STICKER: Shock]).`;
+- Each part can EITHER be a short casual text message OR a 1-sentence physical action wrapped in *asterisks* (e.g., *He glances down at his phone screen.* ||| wait what ||| are you serious right now? 💀 ||| [STICKER: Shock]).${thaiTextingRule}`;
 
     const rawBotText = await requestDeepSeekCompletion(currentMessages, phoneRule);
     const cleanBotText = stripLegacyHudTag(rawBotText);
     processBotTransferToUser(cleanBotText);
-
+    
     const bubbles = cleanBotText.split('|||').map(b => b.trim()).filter(Boolean);
     for (let i = 0; i < bubbles.length; i++) {
       const part = bubbles[i];

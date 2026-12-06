@@ -15,6 +15,7 @@ let currentMessages = [];
 let selectedImageFile = null;
 let activeDirectionMode = null;
 let activeStyleId = 'default';
+let chatLanguage = localStorage.getItem('nexusrp_chat_lang') || 'en';
 
 // Unified Phone Mode State
 let isUnifiedPhoneMode = false;
@@ -544,4 +545,13 @@ function downloadTextFile(filename, content, mimeType) {
   a.download = filename.replace(/[^a-zA-Z0-9ก-๙._-]/g, '_');
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function changeChatLanguage(lang) {
+  chatLanguage = lang;
+  localStorage.setItem('nexusrp_chat_lang', lang);
+  if (currentChar) {
+    localStorage.setItem(`nexusrp_char_lang_${currentChar.id}`, lang);
+  }
+  showToast(lang === 'th' ? 'เปลี่ยนโหมดเป็นภาษาไทย (สำนวนธรรมชาติ + แชทไทย)' : 'Switched response language to English');
 }
