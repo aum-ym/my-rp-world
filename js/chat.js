@@ -1081,10 +1081,9 @@ ${activePersona.description || 'Not specified.'}
 
     const languageDirective = chatLanguage === 'th'
     ? `\n<language_localization_rules>
-- TARGET LANGUAGE = NATURAL THAI (ภาษาไทยธรรมชาติ): Translate and adapt all English character data internally, then write 100% of your narration, thoughts, dialogue, and messages in authentic, idiomatic Thai.
-- NARRATION STYLE: Write smooth, evocative modern Thai novel prose. Avoid robotic word-for-word translationese (ห้ามแปลตรงตัวแบบ Google Translate เช่น "เขาพยักหน้าของเขา" หรือ "มันทำให้ฉันรู้สึก...").
-- SPOKEN DIALOGUE & PRONOUNS: Use realistic Thai spoken language and pronouns that strictly match ${currentChar.name}'s personality, age, social status, and intimacy level with${activePersona.name} (e.g., กู/มึง for close/rough friends, เค้า/แก or พี่/หนู or ฉัน/นาย depending on character dynamics). Include natural Thai particles (นะ, วะ, อ่ะ, ดิ, ล่ะ, ครับ/ค่ะ, เนอะ) naturally without overdoing it.
-- NO ENGLISH SENTENCES: Keep everything in Thai script except proper brand names or unavoidable loanwords used in daily Thai speech (e.g., อัปเดต, เช็ก, โอเค).
+- STRICT THAI ONLY (ภาษาไทยเท่านั้น): Translate and adapt ALL English/Chinese character data, locations, and lore internally, then write 100% of your narration, internal thoughts, dialogue, and messages in natural, idiomatic Thai script.
+- ZERO FOREIGN SCRIPTS: NEVER output English sentences, Chinese characters (中文), Japanese, or Korean anywhere in your reply. Transliterate names or terms into Thai script (e.g., เสิ่นอวี่เจ๋อ, รุ่นพี่) instead of writing foreign characters.
+- NARRATION & DIALOGUE: Write smooth modern Thai novel prose without translationese. Use realistic Thai spoken language, particles (นะ, วะ, อ่ะ, ดิ, ล่ะ, ครับ/ค่ะ, เนอะ), and pronouns matching ${currentChar.name}'s personality and relationship with ${activePersona.name}.
 </language_localization_rules>\n`
     : '';
 
@@ -1133,6 +1132,14 @@ ${currentChat.memory_notes || 'None.'}
   }
   if (extraSystemRule) {
     apiMessages.push({ role: 'system', content: extraSystemRule });
+  }
+
+  if (chatLanguage === 'th') {
+    messagesPayload.push({
+      role: 'system',
+      content: `[CRITICAL LANGUAGE OVERRIDE — THAI ONLY]
+Respond EXCLUSIVELY in natural, idiomatic Thai script (ภาษาไทย). Do NOT output any English sentences or Chinese characters (中文). Keep the HUD status bar format intact, and write all narration, thoughts, and dialogue in authentic Thai matching ${currentChar.name}'s voice.`
+    });
   }
 
   const response = await fetch('https://api.deepseek.com/chat/completions', {
