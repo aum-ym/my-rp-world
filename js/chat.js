@@ -1135,7 +1135,7 @@ ${currentChat.memory_notes || 'None.'}
   }
 
   if (chatLanguage === 'th') {
-    messagesPayload.push({
+    apiMessages.push({
       role: 'system',
       content: `[CRITICAL LANGUAGE OVERRIDE — THAI ONLY]
 Respond EXCLUSIVELY in natural, idiomatic Thai script (ภาษาไทย). Do NOT output any English sentences or Chinese characters (中文). Keep the HUD status bar format intact, and write all narration, thoughts, and dialogue in authentic Thai matching ${currentChar.name}'s voice.`
